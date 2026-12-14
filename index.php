@@ -1,0 +1,441 @@
+<?php
+$host = "localhost";
+$dbname = "araba_galerisi/222603016";
+$username = "root";
+$password = "";
+
+try {
+    $baglanti = new PDO(
+        "mysql:host=$host;dbname=$dbname;charset=utf8mb4",
+        $username,
+        $password
+    );
+
+    $baglanti->setAttribute(
+        PDO::ATTR_ERRMODE,
+        PDO::ERRMODE_EXCEPTION
+    );
+ 
+$markalar = $baglanti->query(
+    "SELECT DISTINCT marka FROM `cute arabalar` ORDER BY marka"
+)->fetchAll(PDO::FETCH_COLUMN);
+
+$seciliMarka = trim($_GET["marka"] ?? "");
+$seciliYil = trim($_GET["yil"] ?? "");
+
+$sql = "SELECT * FROM `cute arabalar` WHERE 1=1";
+$parametreler = [];
+
+if ($seciliMarka !== "") {
+    $sql .= " AND marka = :marka";
+    $parametreler[":marka"] = $seciliMarka;
+}
+
+if ($seciliYil !== "" && ctype_digit($seciliYil)) {
+    $sql .= " AND yil = :yil";
+    $parametreler[":yil"] = (int)$seciliYil;
+}
+
+$sql .= " ORDER BY marka, model";
+
+$sorgu = $baglanti->prepare($sql);
+$sorgu->execute($parametreler);
+$arabalar = $sorgu->fetchAll(PDO::FETCH_ASSOC);
+
+
+} catch (PDOException $e) {
+    die("Veritabani hatasi: " . htmlspecialchars($e->getMessage()));
+}
+?>
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Araba Galerisi</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #fff5fa;
+        color: #493642;
+    }
+
+    header {
+        background: linear-gradient(135deg, #f7b8d2, #fce4ef);
+        color: #713c59;
+        text-align: center;
+        padding: 45px 20px;
+        border-bottom: 4px solid #e88db5;
+    }
+
+    header h1 {
+        font-size: 38px;
+        margin: 0 0 12px;
+        letter-spacing: 1px;
+    }
+
+    header p {
+        color: #86556f;
+        font-size: 17px;
+        margin: 0;
+    }
+
+    .galeri {
+        max-width: 1200px;
+        margin: 35px auto;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 25px;
+    }
+
+    .araba {
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px #d98db51c;
+        border: 1px solid #f6d7e6;
+        transition: transform 0.25s, box-shadow 0.25s;
+        overflow: hidden;
+    }
+
+    .araba:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 28px #d98db540;
+    }
+
+    .araba img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 12px;
+        margin-bottom: 12px;
+    }
+
+    .araba h2 {
+        color: #bd5d8c;
+        font-size: 22px;
+        margin: 8px 0 15px;
+    }
+
+    .araba p {
+        color: #725b69;
+        line-height: 1.6;
+        margin: 8px 0;
+    }
+
+    .fiyat {
+        display: inline-block;
+        background: #ffe5f0;
+        color: #b53f79 !important;
+        font-size: 20px;
+        font-weight: bold;
+        padding: 9px 12px;
+        border-radius: 10px;
+    }
+
+    footer {
+        background: #f7c9dd;
+        color: #713c59;
+        text-align: center;
+        padding: 22px;
+        margin-top: 45px;
+    }
+
+    @media (max-width: 600px) {
+        header h1 {
+            font-size: 29px;
+        }
+
+        .galeri {
+            padding: 0 14px;
+            gap: 16px;
+        }
+    }
+    
+.filtre-alani {
+    max-width: 1160px;
+    margin: 30px auto;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #f6d7e6;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px #d98db51c;
+}
+
+.filtre-alani h2 {
+    color: #bd5d8c;
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 22px;
+}
+
+.filtre-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 15px;
+}
+
+.filtre-grup {
+    flex: 1;
+    min-width: 180px;
+}
+
+.filtre-grup label {
+    display: block;
+    color: #86556f;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.filtre-grup select,
+.filtre-grup input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #edb8d1;
+    border-radius: 10px;
+    background: #fff7fb;
+    color: #493642;
+    font-size: 15px;
+}
+
+.filtre-buton,
+.temizle-buton {
+    padding: 13px 18px;
+    border: none;
+    border-radius: 10px;
+    background: #d96b9f;
+    color: white;
+    font-weight: bold;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    text-align: center;
+}
+
+.filtre-buton:hover {
+    background: #bd5d8c;
+}
+
+.temizle-buton {
+    background: #ffe5f0;
+    color: #a84576;
+}
+
+.temizle-buton:hover {
+    background: #f7c9dd;
+}
+
+@media (max-width: 600px) {
+    .filtre-alani {
+        margin: 20px 14px;
+        padding: 18px;
+    }
+
+    .filtre-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filtre-grup {
+        width: 100%;
+    }
+}
+
+.kitty-footer {
+    margin-top: 45px;
+    padding: 30px 20px;
+    text-align: center;
+    background: linear-gradient(135deg, #ffe5f0, #fff5fa);
+    border-top: 2px solid #f6d7e6;
+}
+
+.kitty-footer img {
+    width: 130px;
+    height: 130px;
+    object-fit: contain;
+}
+
+.kitty-footer h2 {
+    color: #bd5d8c;
+    margin: 10px 0;
+}
+
+.kitty-footer p {
+    color: #86556f;
+}
+.araba-link,
+.araba-link:link,
+.araba-link:visited,
+.araba-link:hover,
+.araba-link:active {
+    display: block;
+    color: inherit;
+    text-decoration: none !important;
+    cursor: pointer;
+}
+
+.araba-link h2,
+.araba-link p {
+    text-decoration: none !important;
+}
+
+.araba-link:hover {
+    transform: translateY(-6px);
+}
+
+.araba-link img {
+    display: block;
+}
+
+.hasar-yazi {
+    margin-top: 15px !important;
+    padding: 10px;
+    border-radius: 10px;
+    background: #ffe5f0;
+    color: #b53f79 !important;
+    text-align: center;
+    font-weight: bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+    <h1>Cute🎀Gallery</h1>
+    <p>İçindeki HelloKitty'i burada bul!🐱</p>
+    <a href="kayit.php" style="
+    display:inline-block;
+    margin-top:18px;
+    padding:12px 22px;
+    background:#d96b9f;
+    color:white;
+    border-radius:10px;
+    text-decoration:none;
+    font-weight:bold;
+">
+    ♡ Kayıt Ol
+</a>
+</header>
+
+<section class="filtre-alani">
+    <h2>♡ Hayalindeki Arabayı Bul ♡</h2>
+
+    <form method="GET" action="index.php" class="filtre-form">
+
+        <div class="filtre-grup">
+            <label for="marka">Araba Markası</label>
+
+            <select name="marka" id="marka">
+                <option value="">Tüm Markalar</option>
+
+                <?php foreach ($markalar as $marka): ?>
+                    <option
+                        value="<?= htmlspecialchars($marka) ?>"
+                        <?= $seciliMarka === $marka ? "selected" : "" ?>
+                    >
+                        <?= htmlspecialchars($marka) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
+        <div class="filtre-grup">
+            <label for="yil">Üretim Yılı</label>
+
+            <input
+                type="number"
+                name="yil"
+                id="yil"
+                placeholder="Örn. 2022"
+                min="1900"
+                max="2100"
+                value="<?= htmlspecialchars($seciliYil) ?>"
+            >
+        </div>
+
+        <button type="submit" class="filtre-buton">
+            ♡ Arabaları Filtrele
+        </button>
+
+        <a href="index.php" class="temizle-buton">
+            Temizle
+        </a>
+
+    </form>
+</section>
+
+<div class="galeri">
+
+    <?php if (count($arabalar) > 0): ?>
+
+        <?php foreach ($arabalar as $araba): ?>
+
+            <a href="hasar.php?id=<?= (int)$araba['id'] ?>"
+               class="araba araba-link">
+
+                <h2>
+                    <?= htmlspecialchars($araba["marka"]) ?>
+                    <?= htmlspecialchars($araba["model"]) ?>
+                </h2>
+
+                <p><strong>Yıl:</strong>
+                    <?= htmlspecialchars((string)$araba["yil"]) ?>
+                </p>
+
+                <p class="fiyat">
+                    <?= number_format((float)$araba["fiyat"], 0, ',', '.') ?> TL
+                </p>
+
+                <p><strong>Renk:</strong>
+                    <?= htmlspecialchars($araba["renk"]) ?>
+                </p>
+
+                <p><strong>Kilometre:</strong>
+                    <?= number_format((float)$araba["kilometre"], 0, ',', '.') ?> km
+                </p>
+
+                <?php if (!empty($araba["resim"])): ?>
+                    <img
+                        src="resimler/<?= htmlspecialchars($araba["resim"]) ?>"
+                        alt="<?= htmlspecialchars($araba["marka"] . " " . $araba["model"]) ?>"
+                    >
+                <?php endif; ?>
+
+                <p class="hasar-yazi">♡ Hasar kaydını görüntüle</p>
+
+            </a>
+
+        <?php endforeach; ?>
+
+    <?php else: ?>
+
+        <p>Henüz araba eklenmemiş.</p>
+
+    <?php endif; ?>
+
+</div>
+    
+
+</div>
+
+<footer class="kitty-footer">
+    <img src="resimler/hellokitty.jpg" alt="Hello Kitty">
+
+    <h2>♡ Thanks for visiting! ♡</h2>
+    <p>Tatlı arabalar, tatlı bir dünya 🎀</p>
+</footer>
+
+</body>
+</html>
