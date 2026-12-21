@@ -36,11 +36,46 @@ if ($seciliYil !== "" && ctype_digit($seciliYil)) {
     $parametreler[":yil"] = (int)$seciliYil;
 }
 
-$sql .= " ORDER BY marka, model";
 
 $sorgu = $baglanti->prepare($sql);
 $sorgu->execute($parametreler);
 $arabalar = $sorgu->fetchAll(PDO::FETCH_ASSOC);
+
+function kabarcik_sirala($arabalar, $yon = "artan") {
+
+    $adet = count($arabalar);
+
+    for ($i = 0; $i < $adet - 1; $i++) {
+
+        for ($j = 0; $j < $adet - $i - 1; $j++) {
+
+            $fiyat1 = (float)$arabalar[$j]["fiyat"];
+            $fiyat2 = (float)$arabalar[$j + 1]["fiyat"];
+
+            $degistir = false;
+
+            if ($yon === "artan" && $fiyat1 > $fiyat2) {
+                $degistir = true;
+            }
+
+            if ($yon === "azalan" && $fiyat1 < $fiyat2) {
+                $degistir = true;
+            }
+
+            if ($degistir) {
+
+                $gecici = $arabalar[$j];
+
+                $arabalar[$j] = $arabalar[$j + 1];
+
+                $arabalar[$j + 1] = $gecici;
+            }
+        }
+    }
+
+    return $arabalar;
+}
+
 
 
 } catch (PDOException $e) {
@@ -364,6 +399,24 @@ $arabalar = $sorgu->fetchAll(PDO::FETCH_ASSOC);
                 value="<?= htmlspecialchars($seciliYil) ?>"
             >
         </div>
+
+<div class="filtre-grup">
+    <label for="siralama">Fiyata Göre Sırala</label>
+
+    <select name="siralama" id="siralama">
+
+        <option value="artan"
+            <?= $seciliSiralama === "artan" ? "selected" : "" ?>>
+            Ucuzdan Pahalıya
+        </option>
+
+        <option value="azalan"
+            <?= $seciliSiralama === "azalan" ? "selected" : "" ?>>
+            Pahalıdan Ucuza
+        </option>
+
+    </select>
+</div>
 
         <button type="submit" class="filtre-buton">
             ♡ Arabaları Filtrele

@@ -1,5 +1,5 @@
-
 <?php
+require_once "baglanti.php";
 $kullaniciAdi = "";
 $email = "";
 $hatalar = [];
@@ -72,8 +72,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $sifre = $_POST["sifre"] ?? "";
 
     // Kullanıcı adı kontrolü
-    if ($kullaniciAdi === "") {
-        $hatalar[] = "Kullanıcı adı boş bırakılamaz.";
+if ($kullaniciAdi === "") {
+
+    $hatalar[] = "Kullanıcı adı boş bırakılamaz.";
+
+} else {
+
+    // Kullanıcı adı veritabanında var mı?
+    $sorgu = $baglanti->prepare(
+        "SELECT id FROM kullanicilar WHERE kullanici_adi = ?"
+    );
+
+    $sorgu->execute([$kullaniciAdi]);
+
+    if ($sorgu->fetch()) {
+        $hatalar[] = "Bu kullanıcı adı zaten alınmış. Lütfen başka bir kullanıcı adı seçiniz.";
+    }
+}
     }
 
     // E-posta kontrolü
@@ -91,10 +106,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     // Bütün kontroller başarılıysa
-    if (empty($hatalar)) {
-        $basarili = true;
-        $maskeliEmail = email_maskele($email);
-    }
+if (empty($hatalar)) {
+
+    $sifreHash = password_hash($sifre, PASSWORD_DEFAULT);
+
+    $ekle = $baglanti->prepare(
+        "INSERT INTO kullanicilar (kullanici_adi, email, sifre)
+         VALUES (?, ?, ?)"
+    );
+
+    $ekle->execute([
+        $kullaniciAdi,
+        $email,
+        $sifreHash
+    ]);
+
+    $basarili = true;
+    $maskeliEmail = email_maskele($email);
 }
 ?>
 
