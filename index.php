@@ -1,4 +1,5 @@
 <?php
+session_start();
 $host = "localhost";
 $dbname = "araba_galerisi/222603016";
 $username = "root";
@@ -350,18 +351,70 @@ function kabarcik_sirala($arabalar, $yon = "artan") {
 <header>
     <h1>Cute🎀Gallery</h1>
     <p>İçindeki HelloKitty'i burada bul!🐱</p>
+    
+"><?php if (isset($_SESSION["kullanici_id"])): ?>
+
+    <p>
+        Merhaba,
+        <?= htmlspecialchars($_SESSION["kullanici_adi"]) ?>! 🎀
+    </p>
+
+    <a href="araba_ekle.php" style="
+        display:inline-block;
+        margin:10px;
+        padding:12px 22px;
+        background:#d96b9f;
+        color:white;
+        border-radius:10px;
+        text-decoration:none;
+        font-weight:bold;
+    ">
+        ♡ Araba Ekle
+    </a>
+
+    <a href="cikis.php" style="
+        display:inline-block;
+        margin:10px;
+        padding:12px 22px;
+        background:#bd5d8c;
+        color:white;
+        border-radius:10px;
+        text-decoration:none;
+        font-weight:bold;
+    ">
+        Çıkış Yap
+    </a>
+
+<?php else: ?>
+
     <a href="kayit.php" style="
-    display:inline-block;
-    margin-top:18px;
-    padding:12px 22px;
-    background:#d96b9f;
-    color:white;
-    border-radius:10px;
-    text-decoration:none;
-    font-weight:bold;
-">
-    ♡ Kayıt Ol
-</a>
+        display:inline-block;
+        margin:10px;
+        padding:12px 22px;
+        background:#d96b9f;
+        color:white;
+        border-radius:10px;
+        text-decoration:none;
+        font-weight:bold;
+    ">
+        ♡ Kayıt Ol
+    </a>
+
+    <a href="giris.php" style="
+        display:inline-block;
+        margin:10px;
+        padding:12px 22px;
+        background:#bd5d8c;
+        color:white;
+        border-radius:10px;
+        text-decoration:none;
+        font-weight:bold;
+    ">
+        ♡ Giriş Yap
+    </a>
+
+<?php endif; ?>
+  
 </header>
 
 <section class="filtre-alani">
