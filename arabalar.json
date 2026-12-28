@@ -1,0 +1,62 @@
+[
+    {
+        "id": 1,
+        "marka": "Ferrari",
+        "model": "488 GTB",
+        "yil": 2018,
+        "fiyat": 12500000,
+        "renk": "Pembe",
+        "kilometre": 25000,
+        "resim": "Ferrari.jpg"
+    },
+    {
+        "id": 2,
+        "marka": "Ford",
+        "model": "Mustang",
+        "yil": 2020,
+        "fiyat": 4500000,
+        "renk": "Beyaz",
+        "kilometre": 18000,
+        "resim": "Ford.jpg"
+    },
+    {
+        "id": 3,
+        "marka": "Acura",
+        "model": "NSX",
+        "yil": 2019,
+        "fiyat": 6200000,
+        "renk": "Siyah,Beyaz,Pembe",
+        "kilometre": 12000,
+        "resim": "Acura.jpg"
+    },
+    {
+        "id": 4,
+        "marka": "Mitsubishi",
+        "model": "L200",
+        "yil": 2021,
+        "fiyat": 1800000,
+        "renk": "Beyaz",
+        "kilometre": 35000,
+        "resim": "Mitsubishi.jpg"
+    },
+    {
+        "id": 5,
+        "marka": "Formula",
+        "model": "Yarış Aracı",
+        "yil": 2022,
+        "fiyat": 15000000,
+        "renk": "Pembe",
+        "kilometre": 500,
+        "resim": "Formula.jpg"
+    },
+    {
+        "id": 6,
+        "marka": "Hongri",
+        "model": "Elektrikli Araç",
+        "yil": 2023,
+        "fiyat": 950000,
+        "renk": "Açık Pembe",
+        "kilometre": 8000,
+        "resim": "Hongri.jpg"
+    }
+]
